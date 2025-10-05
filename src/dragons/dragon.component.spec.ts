@@ -1,4 +1,5 @@
-import { DragonApiService } from './dragon.api.service'
+import { MemoryDragonRepository } from './repositories/memory-dragon.repository'
+import { initProviders } from '../services/dependency-injector/injector.service'
 import { createListeners, createUI } from './dragon.component'
 import { DragonTypes, type Dragon } from './dragon.model'
 
@@ -30,13 +31,16 @@ describe('Given a Dragon Component,', () => {
   })
 
   describe('When applying listeners', () => {
+    const dragonRepository = new MemoryDragonRepository()
+
     beforeEach(() => {
+      initProviders({ dragonRepository })
       renderTestDragon()
       createListeners()
     })
 
     afterEach(async () => {
-      await DragonApiService.deleteAll()
+      await dragonRepository.deleteAll()
     })
 
     it('should create a dragon', async () => {
@@ -51,7 +55,7 @@ describe('Given a Dragon Component,', () => {
 
       form.dispatchEvent(new Event('submit', { bubbles: true }))
 
-      const createdDragon = await DragonApiService.findDragonById('1')
+      const createdDragon = await dragonRepository.findDragonById('1')
       expect(createdDragon).toEqual(dragonMock)
     })
   })
